@@ -101,14 +101,6 @@ async listAssets() : Promise<Result<MetalAsset[], string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async listAssetsByPool(poolId: string) : Promise<Result<MetalAsset[], string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("list_assets_by_pool", { poolId }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async getAsset(assetId: string) : Promise<Result<MetalAsset | null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_asset", { assetId }) };
@@ -132,6 +124,62 @@ async deleteAsset(assetId: string) : Promise<Result<boolean, string>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async createMetalAssetTransaction(transaction: MetalAssetTransaction) : Promise<Result<MetalAssetTransaction, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("create_metal_asset_transaction", { transaction }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetalAssetTransactions() : Promise<Result<MetalAssetTransaction[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetalAssetTransactionsByPool(poolId: string) : Promise<Result<MetalAssetTransaction[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions_by_pool", { poolId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetalAssetTransactionsByAsset(assetId: string) : Promise<Result<MetalAssetTransaction[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions_by_asset", { assetId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getMetalAssetTransaction(transactionId: string) : Promise<Result<MetalAssetTransaction | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_metal_asset_transaction", { transactionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async updateMetalAssetTransaction(transaction: MetalAssetTransaction) : Promise<Result<MetalAssetTransaction, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_metal_asset_transaction", { transaction }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteMetalAssetTransaction(transactionId: string) : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_metal_asset_transaction", { transactionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -147,7 +195,9 @@ async deleteAsset(assetId: string) : Promise<Result<boolean, string>> {
 
 export type AssetForm = "coin" | "bar" | "round" | "ingot" | "jewelry" | "raw" | "other"
 export type Metal = { id: string; name: string; symbol: string }
-export type MetalAsset = { id: string; pool_id: string; metal_id: string; name: string | null; form: AssetForm; purity: number; weight: number; weight_unit: WeightUnit; purchase_date: string; purchase_price_cents: number; notes: string | null }
+export type MetalAsset = { id: string; metal_id: string; name: string; form: AssetForm; purity: number; weight: number; weight_unit: WeightUnit; notes: string | null }
+export type MetalAssetTransaction = { id: string; asset_id: string; pool_id: string; transaction_type: MetalAssetTransactionType; transaction_date: string; transaction_amount: number }
+export type MetalAssetTransactionType = "buy" | "sell"
 export type MetalPool = { id: string; name: string; notes: string | null }
 export type WeightUnit = "ounce" | "troy_ounce" | "gram" | "pennyweight"
 

@@ -29,3 +29,6 @@ CREATE TABLE asset (
 CREATE INDEX asset_pool_id_idx ON asset(pool_id);
 CREATE INDEX asset_metal_id_idx ON asset(metal_id);
 CREATE INDEX asset_purchase_date_idx ON asset(purchase_date);
+
+INSERT INTO metal(id, name, symbol) VALUES ('817a5f3a-1a2d-41e9-9637-00c19a0fe2b0', 'Gold', 'AU');
+INSERT INTO metal(id, name, symbol) VALUES ('419b1554-9872-4a47-b7f1-30f25a0b6c76', 'Silver', 'AG');
