@@ -1,4 +1,5 @@
 import type { AssetForm, MetalAsset, WeightUnit } from "@/bindings";
+import AssetRow from "@/components/assets/row";
 import { useAssets } from "@/hooks/use-assets";
 import { useMetals } from "@/hooks/use-metals";
 
@@ -51,32 +52,23 @@ function AssetsTable() {
               <th className="px-2 pb-3 font-semibold">Form</th>
               <th className="px-2 pb-3 font-semibold">Weight</th>
               <th className="px-2 pb-3 text-right font-semibold">Purity</th>
+              <th className="px-2 pb-3 text-right font-semibold">Edit</th>
             </tr>
           </thead>
           <tbody>
             {assets.map((asset) => (
-              <tr key={asset.id} className="border-b border-border/60">
-                <td className="px-2 py-3 font-medium text-foreground">
-                  {asset.name}
-                </td>
-                <td className="px-2 py-3 text-muted-foreground">
-                  {metalMap.get(asset.metal_id)?.name ?? "—"}
-                </td>
-                <td className="px-2 py-3 text-muted-foreground">
-                  {assetFormLabels[asset.form]}
-                </td>
-                <td className="px-2 py-3 text-muted-foreground">
-                  {formatWeight(asset)}
-                </td>
-                <td className="px-2 py-3 text-right text-muted-foreground">
-                  {asset.purity.toFixed(3)}
-                </td>
-              </tr>
+              <AssetRow
+                key={asset.id}
+                asset={asset}
+                metalName={metalMap.get(asset.metal_id)?.name ?? "—"}
+                formLabel={assetFormLabels[asset.form]}
+                weightLabel={formatWeight(asset)}
+              />
             ))}
             {!isLoading && assets.length === 0 ? (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className="px-2 py-8 text-center text-sm text-muted-foreground"
                 >
                   Add your first asset to start tracking your collection.

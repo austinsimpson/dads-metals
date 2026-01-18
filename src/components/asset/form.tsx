@@ -91,8 +91,6 @@ function AssetForm({ defaultValue, onSuccess }: AssetFormProps) {
       notes: values.notes?.length ? values.notes : null,
     };
 
-    console.log(payload)
-
     const saved = defaultValue
       ? await updateAsset(payload)
       : await createAsset(payload);
