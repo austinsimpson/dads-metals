@@ -1,9 +1,28 @@
-import type { AssetForm, MetalAsset, WeightUnit } from "@/bindings";
-import AssetRow from "@/components/assets/row";
+import { useState } from "react";
+
+import type { AssetForm as AssetFormType, MetalAsset, WeightUnit } from "@/bindings";
+import AssetForm from "@/components/asset/form";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useAssets } from "@/hooks/use-assets";
 import { useMetals } from "@/hooks/use-metals";
 
-const assetFormLabels: Record<AssetForm, string> = {
+const assetFormLabels: Record<AssetFormType, string> = {
   coin: "Coin",
   bar: "Bar",
   round: "Round",
@@ -25,6 +44,49 @@ function formatWeight(asset: MetalAsset) {
   return `${asset.weight} ${unitLabel}`;
 }
 
+type AssetRowProps = {
+  asset: MetalAsset;
+  metalName: string;
+  formLabel: string;
+  weightLabel: string;
+};
+
+function AssetRow({ asset, metalName, formLabel, weightLabel }: AssetRowProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <TableRow className="border-border/60">
+      <TableCell className="py-3 font-medium text-foreground">
+        {asset.name}
+      </TableCell>
+      <TableCell className="py-3 text-muted-foreground">{metalName}</TableCell>
+      <TableCell className="py-3 text-muted-foreground">{formLabel}</TableCell>
+      <TableCell className="py-3 text-muted-foreground">{weightLabel}</TableCell>
+      <TableCell className="py-3 text-right text-muted-foreground">
+        {asset.purity.toFixed(3)}
+      </TableCell>
+      <TableCell className="py-3 text-right">
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <DialogTrigger asChild>
+            <Button variant="ghost" size="sm">
+              Edit
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>Edit asset</DialogTitle>
+              <DialogDescription>
+                Update the metal, form, and weight details for this asset.
+              </DialogDescription>
+            </DialogHeader>
+            <AssetForm defaultValue={asset} onSuccess={() => setIsOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      </TableCell>
+    </TableRow>
+  );
+}
+
 function AssetsTable() {
   const { data: assets = [], isLoading } = useAssets();
   const { data: metals = [] } = useMetals();
@@ -43,19 +105,19 @@ function AssetsTable() {
           </p>
         </div>
       </div>
-      <div className="overflow-x-auto pt-4">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <tr className="border-b border-border">
-              <th className="px-2 pb-3 font-semibold">Name</th>
-              <th className="px-2 pb-3 font-semibold">Metal</th>
-              <th className="px-2 pb-3 font-semibold">Form</th>
-              <th className="px-2 pb-3 font-semibold">Weight</th>
-              <th className="px-2 pb-3 text-right font-semibold">Purity</th>
-              <th className="px-2 pb-3 text-right font-semibold">Edit</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="pt-4">
+        <Table className="text-left text-sm">
+          <TableHeader className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <TableRow className="border-border">
+              <TableHead className="pb-3 font-semibold">Name</TableHead>
+              <TableHead className="pb-3 font-semibold">Metal</TableHead>
+              <TableHead className="pb-3 font-semibold">Form</TableHead>
+              <TableHead className="pb-3 font-semibold">Weight</TableHead>
+              <TableHead className="pb-3 text-right font-semibold">Purity</TableHead>
+              <TableHead className="pb-3 text-right font-semibold">Edit</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {assets.map((asset) => (
               <AssetRow
                 key={asset.id}
@@ -66,17 +128,17 @@ function AssetsTable() {
               />
             ))}
             {!isLoading && assets.length === 0 ? (
-              <tr>
-                <td
+              <TableRow>
+                <TableCell
                   colSpan={6}
-                  className="px-2 py-8 text-center text-sm text-muted-foreground"
+                  className="py-8 text-center text-sm text-muted-foreground"
                 >
                   Add your first asset to start tracking your collection.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </section>
   );

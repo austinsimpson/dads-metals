@@ -27,4 +27,5 @@ specta-typescript = "0.0.9"
 tauri-specta = { version = "2.0.0-rc.11", features = ["typescript"] }
 tokio = {version = "1.49.0", features= ["full"] }
 sqlx = { version = "0.8.6", features = ["runtime-tokio", "macros", "sqlite"] }
+chrono = "0.4.43"
 

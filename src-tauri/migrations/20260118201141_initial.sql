@@ -25,5 +25,21 @@ CREATE TABLE asset (
 
 CREATE INDEX asset_metal_id_idx ON asset(metal_id);
 
+CREATE TABLE metal_asset_transaction (
+    id TEXT PRIMARY KEY,
+    asset_id TEXT NOT NULL REFERENCES asset(id) ON DELETE CASCADE,
+    pool_id TEXT NOT NULL REFERENCES pool(id) ON DELETE CASCADE,
+    transaction_type TEXT NOT NULL CHECK (transaction_type IN ('buy', 'sell')),
+    transaction_date TEXT NOT NULL,
+    transaction_amount INTEGER NOT NULL CHECK (transaction_amount >= 0)
+);
+
+CREATE INDEX metal_asset_transaction_asset_id_idx
+    ON metal_asset_transaction(asset_id);
+CREATE INDEX metal_asset_transaction_pool_id_idx
+    ON metal_asset_transaction(pool_id);
+CREATE INDEX metal_asset_transaction_transaction_date_idx
+    ON metal_asset_transaction(transaction_date);
+
 INSERT INTO metal(id, name, symbol) VALUES ('817a5f3a-1a2d-41e9-9637-00c19a0fe2b0', 'Gold', 'AU');
 INSERT INTO metal(id, name, symbol) VALUES ('419b1554-9872-4a47-b7f1-30f25a0b6c76', 'Silver', 'AG');
