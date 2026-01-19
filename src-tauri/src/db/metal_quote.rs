@@ -64,6 +64,21 @@ pub async fn list_metal_quotes(db: &DbPool) -> Result<Vec<MetalQuote>, sqlx::Err
     .await
 }
 
+pub async fn list_metal_quotes_by_service(
+    db: &DbPool,
+    service_id: &str,
+) -> Result<Vec<MetalQuote>, sqlx::Error> {
+    sqlx::query_as::<_, MetalQuote>(
+        "SELECT id, metal_id, service_id, price, date
+        FROM metal_quote
+        WHERE service_id = ?
+        ORDER BY date ASC",
+    )
+    .bind(service_id)
+    .fetch_all(db)
+    .await
+}
+
 pub async fn list_metal_quotes_by_service_and_symbol(
     db: &DbPool,
     service_id: &str,

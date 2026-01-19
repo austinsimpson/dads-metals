@@ -4,9 +4,11 @@ use specta::Type;
 use sqlx::{FromRow, Sqlite};
 use std::collections::HashMap;
 
+use crate::db::metal::{self, MetalAsset};
 use crate::db::metal_asset_transaction::{
     list_metal_asset_transactions_by_pool, MetalAssetTransactionType,
 };
+use crate::db::metal_quote;
 use crate::db::DbPool;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -22,6 +24,25 @@ pub struct MetalPoolSnapshot {
     #[serde(with = "crate::db::metal_asset_transaction::naive_datetime_serde")]
     #[specta(type = String)]
     pub date: NaiveDateTime,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct MetalPoolPrice {
+    #[serde(with = "crate::db::metal_asset_transaction::naive_datetime_serde")]
+    #[specta(type = String)]
+    pub date: NaiveDateTime,
+    pub price: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct MetalPoolAssetPriceHistory {
+    pub asset: MetalAsset,
+    pub prices: Vec<MetalPoolPrice>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct MetalPoolPriceHistory {
+    pub assets: Vec<MetalPoolAssetPriceHistory>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, Type)]
@@ -111,4 +132,78 @@ pub async fn get_pool_snapshot(
     }
 
     Ok(snapshots)
+}
+
+pub async fn get_pool_price_history(
+    db: &DbPool,
+    pool_id: &str,
+    service_id: &str,
+) -> Result<MetalPoolPriceHistory, sqlx::Error> {
+    let snapshots = get_pool_snapshot(db, pool_id).await?;
+    if snapshots.is_empty() {
+        return Ok(MetalPoolPriceHistory { assets: Vec::new() });
+    }
+
+    let mut asset_ids = Vec::new();
+    for snapshot in &snapshots {
+        for asset in &snapshot.assets {
+            if !asset_ids.contains(&asset.asset_id) {
+                asset_ids.push(asset.asset_id.clone());
+            }
+        }
+    }
+
+    let mut asset_map = HashMap::new();
+    for asset_id in asset_ids {
+        if let Some(asset) = metal::get_asset(db, asset_id.as_str()).await? {
+            asset_map.insert(asset.id.clone(), asset);
+        }
+    }
+
+    let quotes = metal_quote::list_metal_quotes_by_service(db, service_id).await?;
+    let mut quote_map: HashMap<String, HashMap<NaiveDateTime, i64>> = HashMap::new();
+    for quote in quotes {
+        quote_map
+            .entry(quote.metal_id.clone())
+            .or_default()
+            .insert(quote.date, quote.price);
+    }
+
+    let mut asset_histories = Vec::new();
+    for (asset_id, asset) in asset_map.iter() {
+        let metal_quotes = quote_map.get(&asset.metal_id);
+        let asset_weight =
+            crate::db::weight::WeightUnit::convert_to_ounces(asset.weight_unit, asset.weight)
+                * asset.purity;
+
+        let mut prices = Vec::with_capacity(snapshots.len());
+        for snapshot in &snapshots {
+            let snapshot_asset = snapshot
+                .assets
+                .iter()
+                .find(|snapshot_asset| snapshot_asset.asset_id == *asset_id);
+            let quantity = snapshot_asset.map(|asset_snapshot| asset_snapshot.quantity);
+
+            let price = match (metal_quotes, quantity) {
+                (Some(metal_quotes), Some(quantity)) => metal_quotes
+                    .get(&snapshot.date)
+                    .map(|quote_price| (*quote_price as f64 * asset_weight * quantity).round() as i64),
+                _ => None,
+            };
+
+            prices.push(MetalPoolPrice {
+                date: snapshot.date,
+                price,
+            });
+        }
+
+        asset_histories.push(MetalPoolAssetPriceHistory {
+            asset: asset.clone(),
+            prices,
+        });
+    }
+
+    Ok(MetalPoolPriceHistory {
+        assets: asset_histories,
+    })
 }

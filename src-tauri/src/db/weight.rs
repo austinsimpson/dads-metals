@@ -10,3 +10,14 @@ pub enum WeightUnit {
     Gram,
     Pennyweight,
 }
+
+impl WeightUnit {
+    pub fn convert_to_ounces(from: Self, value: f64) -> f64 {
+        match from {
+            Self::Ounce => value,
+            Self::TroyOunce => value * 1.09714,
+            Self::Gram => value * 0.035274,
+            Self::Pennyweight => value * 0.0548571,
+        }
+    }
+}

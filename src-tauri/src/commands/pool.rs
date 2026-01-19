@@ -1,7 +1,9 @@
 use tauri::State;
 
 use crate::commands::map_db_error;
-use crate::db::metal_pool::{self, MetalPool, MetalPoolSnapshot};
+use crate::db::metal_pool::{
+    self, MetalPool, MetalPoolPriceHistory, MetalPoolSnapshot,
+};
 use crate::db::DbPool;
 
 #[tauri::command]
@@ -49,6 +51,18 @@ pub async fn get_pool_snapshot(
     pool_id: String,
 ) -> Result<Vec<MetalPoolSnapshot>, String> {
     metal_pool::get_pool_snapshot(&pool, &pool_id)
+        .await
+        .map_err(map_db_error)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_pool_price_history(
+    pool: State<'_, DbPool>,
+    pool_id: String,
+    service_id: String,
+) -> Result<MetalPoolPriceHistory, String> {
+    metal_pool::get_pool_price_history(&pool, &pool_id, &service_id)
         .await
         .map_err(map_db_error)
 }
