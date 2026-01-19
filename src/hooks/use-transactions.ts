@@ -29,6 +29,12 @@ export function useCreateTransaction(poolId: string) {
       void queryClient.invalidateQueries({
         queryKey: transactionKeys.pool(poolId),
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["pools", poolId, "snapshot"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["pools", poolId, "price-history"],
+      });
     },
   });
 }
