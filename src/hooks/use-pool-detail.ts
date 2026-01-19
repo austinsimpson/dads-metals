@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getPool } from "@/lib/api/pools";
 
-const poolDetailKeys = {
+export const poolDetailKeys = {
   detail: (poolId: string) => ["pools", poolId] as const,
 };
 

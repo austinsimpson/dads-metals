@@ -21,34 +21,33 @@ pub struct MetalAssetTransaction {
     pub transaction_type: MetalAssetTransactionType,
     #[serde(with = "naive_datetime_serde")]
     #[specta(type = String)]
-    pub transaction_date: NaiveDateTime,
-    pub transaction_amount: i64,
+    pub date: NaiveDateTime,
+    pub unit_price: i64,
+    pub quantity: f64,
 }
 
 impl<'r> sqlx::FromRow<'r, SqliteRow> for MetalAssetTransaction {
     fn from_row(row: &'r SqliteRow) -> Result<Self, sqlx::Error> {
-        let transaction_date: String = row.try_get("transaction_date")?;
-        let parsed_transaction_date = NaiveDateTime::parse_from_str(
-            &transaction_date,
-            "%Y-%m-%dT%H:%M:%S%.f",
-        )
-        .map_err(|error| sqlx::Error::ColumnDecode {
-            index: "transaction_date".to_string(),
-            source: Box::new(error),
-        })?;
+        let date: String = row.try_get("date")?;
+        let parsed_date = NaiveDateTime::parse_from_str(&date, "%Y-%m-%dT%H:%M:%S%.f")
+            .map_err(|error| sqlx::Error::ColumnDecode {
+                index: "date".to_string(),
+                source: Box::new(error),
+            })?;
 
         Ok(Self {
             id: row.try_get("id")?,
             asset_id: row.try_get("asset_id")?,
             pool_id: row.try_get("pool_id")?,
             transaction_type: row.try_get("transaction_type")?,
-            transaction_date: parsed_transaction_date,
-            transaction_amount: row.try_get("transaction_amount")?,
+            date: parsed_date,
+            unit_price: row.try_get("unit_price")?,
+            quantity: row.try_get("quantity")?,
         })
     }
 }
 
-mod naive_datetime_serde {
+pub mod naive_datetime_serde {
     use chrono::NaiveDateTime;
     use serde::{Deserialize, Deserializer, Serializer};
 
@@ -74,21 +73,22 @@ pub async fn create_metal_asset_transaction(
     db: &DbPool,
     transaction: &MetalAssetTransaction,
 ) -> Result<MetalAssetTransaction, sqlx::Error> {
-    let transaction_date = transaction.transaction_date.format("%Y-%m-%dT%H:%M:%S%.f");
+    let date = transaction.date.format("%Y-%m-%dT%H:%M:%S%.f");
 
     sqlx::query_as::<_, MetalAssetTransaction>(
         "INSERT INTO metal_asset_transaction (
-            id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount
+            id, asset_id, pool_id, transaction_type, date, unit_price, quantity
         )
-        VALUES (?, ?, ?, ?, ?, ?)
-        RETURNING id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount",
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        RETURNING id, asset_id, pool_id, transaction_type, date, unit_price, quantity",
     )
     .bind(&transaction.id)
     .bind(&transaction.asset_id)
     .bind(&transaction.pool_id)
     .bind(transaction.transaction_type)
-    .bind(transaction_date.to_string())
-    .bind(transaction.transaction_amount)
+    .bind(date.to_string())
+    .bind(transaction.unit_price)
+    .bind(transaction.quantity)
     .fetch_one(db)
     .await
 }
@@ -97,9 +97,9 @@ pub async fn list_metal_asset_transactions(
     db: &DbPool,
 ) -> Result<Vec<MetalAssetTransaction>, sqlx::Error> {
     sqlx::query_as::<_, MetalAssetTransaction>(
-        "SELECT id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount
+        "SELECT id, asset_id, pool_id, transaction_type, date, unit_price, quantity
         FROM metal_asset_transaction
-        ORDER BY transaction_date DESC",
+        ORDER BY date DESC",
     )
     .fetch_all(db)
     .await
@@ -110,10 +110,10 @@ pub async fn list_metal_asset_transactions_by_pool(
     pool_id: &str,
 ) -> Result<Vec<MetalAssetTransaction>, sqlx::Error> {
     sqlx::query_as::<_, MetalAssetTransaction>(
-        "SELECT id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount
+        "SELECT id, asset_id, pool_id, transaction_type, date, unit_price, quantity
         FROM metal_asset_transaction
         WHERE pool_id = ?
-        ORDER BY transaction_date DESC",
+        ORDER BY date DESC",
     )
     .bind(pool_id)
     .fetch_all(db)
@@ -125,10 +125,10 @@ pub async fn list_metal_asset_transactions_by_asset(
     asset_id: &str,
 ) -> Result<Vec<MetalAssetTransaction>, sqlx::Error> {
     sqlx::query_as::<_, MetalAssetTransaction>(
-        "SELECT id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount
+        "SELECT id, asset_id, pool_id, transaction_type, date, unit_price, quantity
         FROM metal_asset_transaction
         WHERE asset_id = ?
-        ORDER BY transaction_date DESC",
+        ORDER BY date DESC",
     )
     .bind(asset_id)
     .fetch_all(db)
@@ -140,7 +140,7 @@ pub async fn get_metal_asset_transaction(
     transaction_id: &str,
 ) -> Result<Option<MetalAssetTransaction>, sqlx::Error> {
     sqlx::query_as::<_, MetalAssetTransaction>(
-        "SELECT id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount
+        "SELECT id, asset_id, pool_id, transaction_type, date, unit_price, quantity
         FROM metal_asset_transaction
         WHERE id = ?",
     )
@@ -153,20 +153,21 @@ pub async fn update_metal_asset_transaction(
     db: &DbPool,
     transaction: &MetalAssetTransaction,
 ) -> Result<MetalAssetTransaction, sqlx::Error> {
-    let transaction_date = transaction.transaction_date.format("%Y-%m-%dT%H:%M:%S%.f");
+    let date = transaction.date.format("%Y-%m-%dT%H:%M:%S%.f");
 
     sqlx::query_as::<_, MetalAssetTransaction>(
         "UPDATE metal_asset_transaction
-        SET asset_id = ?, pool_id = ?, transaction_type = ?, transaction_date = ?,
-            transaction_amount = ?
+        SET asset_id = ?, pool_id = ?, transaction_type = ?, date = ?,
+            unit_price = ?, quantity = ?
         WHERE id = ?
-        RETURNING id, asset_id, pool_id, transaction_type, transaction_date, transaction_amount",
+        RETURNING id, asset_id, pool_id, transaction_type, date, unit_price, quantity",
     )
     .bind(&transaction.asset_id)
     .bind(&transaction.pool_id)
     .bind(transaction.transaction_type)
-    .bind(transaction_date.to_string())
-    .bind(transaction.transaction_amount)
+    .bind(date.to_string())
+    .bind(transaction.unit_price)
+    .bind(transaction.quantity)
     .bind(&transaction.id)
     .fetch_one(db)
     .await

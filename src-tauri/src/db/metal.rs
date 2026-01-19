@@ -104,8 +104,7 @@ pub async fn create_asset(db: &DbPool, asset: &MetalAsset) -> Result<MetalAsset,
 pub async fn list_assets(db: &DbPool) -> Result<Vec<MetalAsset>, sqlx::Error> {
     sqlx::query_as::<Sqlite, MetalAsset>(
         "SELECT id,  metal_id, name, form, purity, weight, weight_unit, notes
-        FROM asset
-        ORDER BY purchase_date DESC",
+        FROM asset",
     )
     .fetch_all(db)
     .await

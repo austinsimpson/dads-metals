@@ -4,7 +4,7 @@ use tauri::{Manager, State};
 
 use crate::db::metal::{self, Metal, MetalAsset};
 use crate::db::metal_asset_transaction::{self, MetalAssetTransaction};
-use crate::db::metal_pool::{self, MetalPool};
+use crate::db::metal_pool::{self, MetalPool, MetalPoolSnapshot};
 use crate::db::DbPool;
 
 fn map_db_error(error: sqlx::Error) -> String {
@@ -83,6 +83,17 @@ async fn update_pool(pool: State<'_, DbPool>, payload: MetalPool) -> Result<Meta
 #[specta::specta]
 async fn delete_pool(pool: State<'_, DbPool>, pool_id: String) -> Result<bool, String> {
     metal_pool::delete_pool(&pool, &pool_id)
+        .await
+        .map_err(map_db_error)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn get_pool_snapshot(
+    pool: State<'_, DbPool>,
+    pool_id: String,
+) -> Result<Vec<MetalPoolSnapshot>, String> {
+    metal_pool::get_pool_snapshot(&pool, &pool_id)
         .await
         .map_err(map_db_error)
 }
@@ -222,6 +233,7 @@ pub fn run() {
                 get_pool,
                 update_pool,
                 delete_pool,
+                get_pool_snapshot,
                 create_asset,
                 list_assets,
                 get_asset,
@@ -248,10 +260,10 @@ pub fn run() {
                 .path()
                 .app_data_dir()
                 .expect("failed to resolve app data directory");
-            let db_dir = app_data_dir.join("dads-metals");
-            std::fs::create_dir_all(&db_dir).expect("failed to create app data directory");
 
-            let db_path = db_dir.join("metals.db");
+            std::fs::create_dir_all(&app_data_dir).expect("failed to create app data directory");
+
+            let db_path = app_data_dir.join("metals.db");
             let pool = tauri::async_runtime::block_on(db::init_db(&db_path))
                 .expect("failed to initialize database");
             app.manage(pool);
@@ -270,6 +282,7 @@ pub fn run() {
             get_pool,
             update_pool,
             delete_pool,
+            get_pool_snapshot,
             create_asset,
             list_assets,
             get_asset,
