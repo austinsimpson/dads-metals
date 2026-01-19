@@ -5,190 +5,190 @@
 
 
 export const commands = {
-  async createMetal(metal: Metal): Promise<Result<Metal, string>> {
+async createMetal(metal: Metal) : Promise<Result<Metal, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("create_metal", { metal }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async listMetals(): Promise<Result<Metal[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("create_metal", { metal }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetals() : Promise<Result<Metal[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("list_metals") };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async getMetal(metalId: string): Promise<Result<Metal | null, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("list_metals") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getMetal(metalId: string) : Promise<Result<Metal | null, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("get_metal", { metalId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async updateMetal(metal: Metal): Promise<Result<Metal, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("get_metal", { metalId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async updateMetal(metal: Metal) : Promise<Result<Metal, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("update_metal", { metal }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async deleteMetal(metalId: string): Promise<Result<boolean, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("update_metal", { metal }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteMetal(metalId: string) : Promise<Result<boolean, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("delete_metal", { metalId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async createPool(payload: MetalPool): Promise<Result<MetalPool, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("delete_metal", { metalId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createPool(payload: MetalPool) : Promise<Result<MetalPool, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("create_pool", { payload }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async listPools(): Promise<Result<MetalPool[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("create_pool", { payload }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listPools() : Promise<Result<MetalPool[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("list_pools") };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async getPool(poolId: string): Promise<Result<MetalPool | null, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("list_pools") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getPool(poolId: string) : Promise<Result<MetalPool | null, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("get_pool", { poolId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async updatePool(payload: MetalPool): Promise<Result<MetalPool, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("get_pool", { poolId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async updatePool(payload: MetalPool) : Promise<Result<MetalPool, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("update_pool", { payload }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async deletePool(poolId: string): Promise<Result<boolean, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("update_pool", { payload }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deletePool(poolId: string) : Promise<Result<boolean, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("delete_pool", { poolId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async getPoolSnapshot(poolId: string): Promise<Result<MetalPoolSnapshot[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("delete_pool", { poolId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getPoolSnapshot(poolId: string) : Promise<Result<MetalPoolSnapshot[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("get_pool_snapshot", { poolId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async createAsset(asset: MetalAsset): Promise<Result<MetalAsset, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("get_pool_snapshot", { poolId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createAsset(asset: MetalAsset) : Promise<Result<MetalAsset, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("create_asset", { asset }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async listAssets(): Promise<Result<MetalAsset[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("create_asset", { asset }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listAssets() : Promise<Result<MetalAsset[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("list_assets") };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async getAsset(assetId: string): Promise<Result<MetalAsset | null, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("list_assets") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getAsset(assetId: string) : Promise<Result<MetalAsset | null, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("get_asset", { assetId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async updateAsset(asset: MetalAsset): Promise<Result<MetalAsset, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("get_asset", { assetId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async updateAsset(asset: MetalAsset) : Promise<Result<MetalAsset, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("update_asset", { asset }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async deleteAsset(assetId: string): Promise<Result<boolean, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("update_asset", { asset }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteAsset(assetId: string) : Promise<Result<boolean, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("delete_asset", { assetId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async createMetalAssetTransaction(transaction: MetalAssetTransaction): Promise<Result<MetalAssetTransaction, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("delete_asset", { assetId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createMetalAssetTransaction(transaction: MetalAssetTransaction) : Promise<Result<MetalAssetTransaction, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("create_metal_asset_transaction", { transaction }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async listMetalAssetTransactions(): Promise<Result<MetalAssetTransaction[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("create_metal_asset_transaction", { transaction }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetalAssetTransactions() : Promise<Result<MetalAssetTransaction[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions") };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async listMetalAssetTransactionsByPool(poolId: string): Promise<Result<MetalAssetTransaction[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetalAssetTransactionsByPool(poolId: string) : Promise<Result<MetalAssetTransaction[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions_by_pool", { poolId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async listMetalAssetTransactionsByAsset(assetId: string): Promise<Result<MetalAssetTransaction[], string>> {
+    return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions_by_pool", { poolId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listMetalAssetTransactionsByAsset(assetId: string) : Promise<Result<MetalAssetTransaction[], string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions_by_asset", { assetId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async getMetalAssetTransaction(transactionId: string): Promise<Result<MetalAssetTransaction | null, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("list_metal_asset_transactions_by_asset", { assetId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getMetalAssetTransaction(transactionId: string) : Promise<Result<MetalAssetTransaction | null, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("get_metal_asset_transaction", { transactionId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async updateMetalAssetTransaction(transaction: MetalAssetTransaction): Promise<Result<MetalAssetTransaction, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("get_metal_asset_transaction", { transactionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async updateMetalAssetTransaction(transaction: MetalAssetTransaction) : Promise<Result<MetalAssetTransaction, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("update_metal_asset_transaction", { transaction }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  },
-  async deleteMetalAssetTransaction(transactionId: string): Promise<Result<boolean, string>> {
+    return { status: "ok", data: await TAURI_INVOKE("update_metal_asset_transaction", { transaction }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteMetalAssetTransaction(transactionId: string) : Promise<Result<boolean, string>> {
     try {
-      return { status: "ok", data: await TAURI_INVOKE("delete_metal_asset_transaction", { transactionId }) };
-    } catch (e) {
-      if (e instanceof Error) throw e;
-      else return { status: "error", error: e as any };
-    }
-  }
+    return { status: "ok", data: await TAURI_INVOKE("delete_metal_asset_transaction", { transactionId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+}
 }
 
 /** user-defined events **/
@@ -214,59 +214,59 @@ export type WeightUnit = "ounce" | "troy_ounce" | "gram" | "pennyweight"
 /** tauri-specta globals **/
 
 import {
-  invoke as TAURI_INVOKE,
-  Channel as TAURI_CHANNEL,
+	invoke as TAURI_INVOKE,
+	Channel as TAURI_CHANNEL,
 } from "@tauri-apps/api/core";
 import * as TAURI_API_EVENT from "@tauri-apps/api/event";
 import { type WebviewWindow as __WebviewWindow__ } from "@tauri-apps/api/webviewWindow";
 
 type __EventObj__<T> = {
-  listen: (
-    cb: TAURI_API_EVENT.EventCallback<T>,
-  ) => ReturnType<typeof TAURI_API_EVENT.listen<T>>;
-  once: (
-    cb: TAURI_API_EVENT.EventCallback<T>,
-  ) => ReturnType<typeof TAURI_API_EVENT.once<T>>;
-  emit: null extends T
-  ? (payload?: T) => ReturnType<typeof TAURI_API_EVENT.emit>
-  : (payload: T) => ReturnType<typeof TAURI_API_EVENT.emit>;
+	listen: (
+		cb: TAURI_API_EVENT.EventCallback<T>,
+	) => ReturnType<typeof TAURI_API_EVENT.listen<T>>;
+	once: (
+		cb: TAURI_API_EVENT.EventCallback<T>,
+	) => ReturnType<typeof TAURI_API_EVENT.once<T>>;
+	emit: null extends T
+		? (payload?: T) => ReturnType<typeof TAURI_API_EVENT.emit>
+		: (payload: T) => ReturnType<typeof TAURI_API_EVENT.emit>;
 };
 
 export type Result<T, E> =
-  | { status: "ok"; data: T }
-  | { status: "error"; error: E };
+	| { status: "ok"; data: T }
+	| { status: "error"; error: E };
 
 function __makeEvents__<T extends Record<string, any>>(
-  mappings: Record<keyof T, string>,
+	mappings: Record<keyof T, string>,
 ) {
-  return new Proxy(
-    {} as unknown as {
-      [K in keyof T]: __EventObj__<T[K]> & {
-        (handle: __WebviewWindow__): __EventObj__<T[K]>;
-      };
-    },
-    {
-      get: (_, event) => {
-        const name = mappings[event as keyof T];
+	return new Proxy(
+		{} as unknown as {
+			[K in keyof T]: __EventObj__<T[K]> & {
+				(handle: __WebviewWindow__): __EventObj__<T[K]>;
+			};
+		},
+		{
+			get: (_, event) => {
+				const name = mappings[event as keyof T];
 
-        return new Proxy((() => { }) as any, {
-          apply: (_, __, [window]: [__WebviewWindow__]) => ({
-            listen: (arg: any) => window.listen(name, arg),
-            once: (arg: any) => window.once(name, arg),
-            emit: (arg: any) => window.emit(name, arg),
-          }),
-          get: (_, command: keyof __EventObj__<any>) => {
-            switch (command) {
-              case "listen":
-                return (arg: any) => TAURI_API_EVENT.listen(name, arg);
-              case "once":
-                return (arg: any) => TAURI_API_EVENT.once(name, arg);
-              case "emit":
-                return (arg: any) => TAURI_API_EVENT.emit(name, arg);
-            }
-          },
-        });
-      },
-    },
-  );
+				return new Proxy((() => {}) as any, {
+					apply: (_, __, [window]: [__WebviewWindow__]) => ({
+						listen: (arg: any) => window.listen(name, arg),
+						once: (arg: any) => window.once(name, arg),
+						emit: (arg: any) => window.emit(name, arg),
+					}),
+					get: (_, command: keyof __EventObj__<any>) => {
+						switch (command) {
+							case "listen":
+								return (arg: any) => TAURI_API_EVENT.listen(name, arg);
+							case "once":
+								return (arg: any) => TAURI_API_EVENT.once(name, arg);
+							case "emit":
+								return (arg: any) => TAURI_API_EVENT.emit(name, arg);
+						}
+					},
+				});
+			},
+		},
+	);
 }

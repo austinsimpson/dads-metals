@@ -26,6 +26,15 @@ pub struct MetalAssetTransaction {
     pub quantity: f64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct EarliestMetalTransactionDate {
+    pub metal_id: String,
+    pub symbol: String,
+    #[serde(with = "naive_datetime_serde")]
+    #[specta(type = String)]
+    pub date: NaiveDateTime,
+}
+
 impl<'r> sqlx::FromRow<'r, SqliteRow> for MetalAssetTransaction {
     fn from_row(row: &'r SqliteRow) -> Result<Self, sqlx::Error> {
         let date: String = row.try_get("date")?;
@@ -133,6 +142,38 @@ pub async fn list_metal_asset_transactions_by_asset(
     .bind(asset_id)
     .fetch_all(db)
     .await
+}
+
+pub async fn list_earliest_metal_transaction_dates(
+    db: &DbPool,
+) -> Result<Vec<EarliestMetalTransactionDate>, sqlx::Error> {
+    let rows = sqlx::query(
+        "SELECT metal.id AS metal_id, metal.symbol AS symbol, MIN(metal_asset_transaction.date) AS date
+        FROM metal
+        JOIN asset ON metal.id = asset.metal_id
+        JOIN metal_asset_transaction ON asset.id = metal_asset_transaction.asset_id
+        GROUP BY metal.id, metal.symbol
+        ORDER BY metal.symbol",
+    )
+    .fetch_all(db)
+    .await?;
+
+    rows.into_iter()
+        .map(|row| {
+            let date: String = row.try_get("date")?;
+            let parsed_date = NaiveDateTime::parse_from_str(&date, "%Y-%m-%dT%H:%M:%S%.f")
+                .map_err(|error| sqlx::Error::ColumnDecode {
+                    index: "date".to_string(),
+                    source: Box::new(error),
+                })?;
+
+            Ok(EarliestMetalTransactionDate {
+                metal_id: row.try_get("metal_id")?,
+                symbol: row.try_get("symbol")?,
+                date: parsed_date,
+            })
+        })
+        .collect()
 }
 
 pub async fn get_metal_asset_transaction(

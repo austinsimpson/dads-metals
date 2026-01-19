@@ -91,7 +91,7 @@ function PoolTimelineChart({ poolId }: PoolTimelineChartProps) {
       </div>
       {timelineData.length ? (
         <ChartContainer
-          className="mt-6 aspect-auto h-[320px] w-full"
+          className="mt-6 aspect-auto h-80 w-full"
           config={chartConfig}
         >
           <LineChart data={timelineData} margin={{ left: 12, right: 12 }}>
@@ -118,7 +118,7 @@ function PoolTimelineChart({ poolId }: PoolTimelineChartProps) {
           </LineChart>
         </ChartContainer>
       ) : (
-        <div className="mt-6 flex h-[320px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+        <div className="mt-6 flex h-80 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
           Add transactions to see the timeline.
         </div>
       )}

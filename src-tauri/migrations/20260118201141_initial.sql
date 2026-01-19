@@ -65,3 +65,8 @@ CREATE INDEX metal_quote_date_idx
 INSERT INTO metal(id, name, symbol) VALUES ('817a5f3a-1a2d-41e9-9637-00c19a0fe2b0', 'Gold', 'AU');
 INSERT INTO metal(id, name, symbol) VALUES ('419b1554-9872-4a47-b7f1-30f25a0b6c76', 'Silver', 'AG');
 
+INSERT INTO quote_service(id, name) VALUES ('kitco', 'Kitco');
+
+INSERT INTO pool(id, name) VALUES ('90b829c0-c075-47c9-b1ae-dded3fc6dd15', 'Austin''s Test Pool');
+
+INSERT INTO asset(id, metal_id, name, form, purity, weight, weight_unit) VALUES ('bb23b023-967a-4895-a98b-eb7b59a04cc5', '817a5f3a-1a2d-41e9-9637-00c19a0fe2b0', 'Gold Eagle', 'coin', 1.0, 1, 'ounce');

@@ -86,7 +86,7 @@ function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
       </div>
       {latestBreakdown.length ? (
         <ChartContainer
-          className="mt-6 aspect-auto h-[320px] w-full"
+          className="mt-6 aspect-auto h-80 w-full"
           config={chartConfig}
         >
           <PieChart>
@@ -103,7 +103,7 @@ function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
           </PieChart>
         </ChartContainer>
       ) : (
-        <div className="mt-6 flex h-[320px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+        <div className="mt-6 flex h-80 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
           Add transactions to see the portfolio mix.
         </div>
       )}

@@ -31,3 +31,4 @@ chrono = "0.4.43"
 reqwest = { version = "0.13.1", features = ["json"] }
 async-trait = "0.1.89"
 url = "2.5.8"
+uuid = { version = "1.19.0", features = ["v4"] }

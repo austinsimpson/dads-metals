@@ -3,7 +3,7 @@ use async_trait::async_trait;
 use chrono::NaiveDateTime;
 
 #[derive(Debug, Clone)]
-struct Quote {
+pub struct Quote {
     pub date: NaiveDateTime,
     pub low: i64,
     pub high: i64,

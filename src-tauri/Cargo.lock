@@ -722,6 +722,7 @@ dependencies = [
  "tauri-specta",
  "tokio",
  "url",
+ "uuid",
 ]
 
 [[package]]

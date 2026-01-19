@@ -61,6 +61,13 @@ pub async fn get_metal(db: &DbPool, metal_id: &str) -> Result<Option<Metal>, sql
         .await
 }
 
+pub async fn get_metal_by_symbol(db: &DbPool, symbol: &str) -> Result<Option<Metal>, sqlx::Error> {
+    sqlx::query_as::<Sqlite, Metal>("SELECT id, name, symbol FROM metal WHERE symbol = ?")
+        .bind(symbol)
+        .fetch_optional(db)
+        .await
+}
+
 pub async fn update_metal(db: &DbPool, metal: &Metal) -> Result<Metal, sqlx::Error> {
     sqlx::query_as::<Sqlite, Metal>(
         "UPDATE metal SET name = ?, symbol = ? WHERE id = ? RETURNING id, name, symbol",

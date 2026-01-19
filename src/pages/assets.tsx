@@ -1,7 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
-import AssetForm from "@/components/asset/form";
+import AssetForm from "@/components/assets/form";
 import AssetsTable from "@/components/assets/table";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { AssetForm as AssetFormType, MetalAsset, WeightUnit } from "@/bindings";
-import AssetForm from "@/components/asset/form";
+import AssetForm from "@/components/assets/form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

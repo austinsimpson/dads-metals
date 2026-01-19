@@ -1,236 +1,22 @@
+mod commands;
 mod db;
 mod quote_service;
 mod quote_sync;
 
-use chrono::{DateTime, NaiveDateTime, Utc};
-use tauri::{Manager, State};
+use chrono::Utc;
+use tauri::Manager;
 
-use crate::db::metal::{self, Metal, MetalAsset};
-use crate::db::metal_asset_transaction::{self, MetalAssetTransaction};
-use crate::db::metal_pool::{self, MetalPool, MetalPoolSnapshot};
-use crate::db::DbPool;
-use crate::quote_sync::QuoteSync;
-
-fn map_db_error(error: sqlx::Error) -> String {
-    error.to_string()
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn create_metal(pool: State<'_, DbPool>, metal: Metal) -> Result<Metal, String> {
-    metal::create_metal(&pool, &metal)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn list_metals(pool: State<'_, DbPool>) -> Result<Vec<Metal>, String> {
-    metal::list_metals(&pool).await.map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn get_metal(pool: State<'_, DbPool>, metal_id: String) -> Result<Option<Metal>, String> {
-    metal::get_metal(&pool, &metal_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn update_metal(pool: State<'_, DbPool>, metal: Metal) -> Result<Metal, String> {
-    metal::update_metal(&pool, &metal)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn delete_metal(pool: State<'_, DbPool>, metal_id: String) -> Result<bool, String> {
-    metal::delete_metal(&pool, &metal_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn create_pool(pool: State<'_, DbPool>, payload: MetalPool) -> Result<MetalPool, String> {
-    metal_pool::create_pool(&pool, &payload)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn list_pools(pool: State<'_, DbPool>) -> Result<Vec<MetalPool>, String> {
-    metal_pool::list_pools(&pool).await.map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn get_pool(pool: State<'_, DbPool>, pool_id: String) -> Result<Option<MetalPool>, String> {
-    metal_pool::get_pool(&pool, &pool_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn update_pool(pool: State<'_, DbPool>, payload: MetalPool) -> Result<MetalPool, String> {
-    metal_pool::update_pool(&pool, &payload)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn delete_pool(pool: State<'_, DbPool>, pool_id: String) -> Result<bool, String> {
-    metal_pool::delete_pool(&pool, &pool_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn get_pool_snapshot(
-    pool: State<'_, DbPool>,
-    pool_id: String,
-) -> Result<Vec<MetalPoolSnapshot>, String> {
-    metal_pool::get_pool_snapshot(&pool, &pool_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn create_asset(pool: State<'_, DbPool>, asset: MetalAsset) -> Result<MetalAsset, String> {
-    metal::create_asset(&pool, &asset)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn list_assets(pool: State<'_, DbPool>) -> Result<Vec<MetalAsset>, String> {
-    metal::list_assets(&pool).await.map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn get_asset(
-    pool: State<'_, DbPool>,
-    asset_id: String,
-) -> Result<Option<MetalAsset>, String> {
-    metal::get_asset(&pool, &asset_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn update_asset(pool: State<'_, DbPool>, asset: MetalAsset) -> Result<MetalAsset, String> {
-    metal::update_asset(&pool, &asset)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn delete_asset(pool: State<'_, DbPool>, asset_id: String) -> Result<bool, String> {
-    metal::delete_asset(&pool, &asset_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn create_metal_asset_transaction(
-    pool: State<'_, DbPool>,
-    quote_sync: State<'_, QuoteSync>,
-    transaction: MetalAssetTransaction,
-) -> Result<MetalAssetTransaction, String> {
-    let created = metal_asset_transaction::create_metal_asset_transaction(&pool, &transaction)
-        .await
-        .map_err(map_db_error)?;
-
-    let metal_opt = metal::get_metal_for_asset(&pool, &transaction.asset_id)
-        .await
-        .map_err(map_db_error)?;
-
-    if let Some(metal) = metal_opt {
-        let start = transaction.date;
-        let end = Utc::now().naive_utc();
-        quote_sync.sync_symbol(metal.symbol, start, end).await;
-    };
-
-    Ok(created)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn list_metal_asset_transactions(
-    pool: State<'_, DbPool>,
-) -> Result<Vec<MetalAssetTransaction>, String> {
-    metal_asset_transaction::list_metal_asset_transactions(&pool)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn list_metal_asset_transactions_by_pool(
-    pool: State<'_, DbPool>,
-    pool_id: String,
-) -> Result<Vec<MetalAssetTransaction>, String> {
-    metal_asset_transaction::list_metal_asset_transactions_by_pool(&pool, &pool_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn list_metal_asset_transactions_by_asset(
-    pool: State<'_, DbPool>,
-    asset_id: String,
-) -> Result<Vec<MetalAssetTransaction>, String> {
-    metal_asset_transaction::list_metal_asset_transactions_by_asset(&pool, &asset_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn get_metal_asset_transaction(
-    pool: State<'_, DbPool>,
-    transaction_id: String,
-) -> Result<Option<MetalAssetTransaction>, String> {
-    metal_asset_transaction::get_metal_asset_transaction(&pool, &transaction_id)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn update_metal_asset_transaction(
-    pool: State<'_, DbPool>,
-    transaction: MetalAssetTransaction,
-) -> Result<MetalAssetTransaction, String> {
-    metal_asset_transaction::update_metal_asset_transaction(&pool, &transaction)
-        .await
-        .map_err(map_db_error)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn delete_metal_asset_transaction(
-    pool: State<'_, DbPool>,
-    transaction_id: String,
-) -> Result<bool, String> {
-    metal_asset_transaction::delete_metal_asset_transaction(&pool, &transaction_id)
-        .await
-        .map_err(map_db_error)
-}
+use crate::{
+    commands::{
+        create_asset, create_metal, create_metal_asset_transaction, create_pool, delete_asset,
+        delete_metal, delete_metal_asset_transaction, delete_pool, get_asset, get_metal,
+        get_metal_asset_transaction, get_pool, get_pool_snapshot, list_assets,
+        list_metal_asset_transactions, list_metal_asset_transactions_by_asset,
+        list_metal_asset_transactions_by_pool, list_metals, list_pools, update_asset, update_metal,
+        update_metal_asset_transaction, update_pool,
+    },
+    quote_sync::QuoteSync,
+};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -285,6 +71,29 @@ pub fn run() {
                 .expect("failed to initialize database");
 
             let quote_sync = QuoteSync::spawn(pool.clone());
+
+            let quote_sync_price_bootstrap = quote_sync.clone();
+            let pool_price_bootstrap = pool.clone();
+            tauri::async_runtime::spawn(async move {
+                let earliest_metal_transactions =
+                    db::metal_asset_transaction::list_earliest_metal_transaction_dates(
+                        &pool_price_bootstrap,
+                    )
+                    .await;
+
+                let earliest_metal_transactions = if let Ok(e) = earliest_metal_transactions {
+                    e
+                } else {
+                    return;
+                };
+
+                for transaction in earliest_metal_transactions {
+                    println!("starting sync attempt for {}", transaction.symbol);
+                    quote_sync_price_bootstrap
+                        .sync_symbol(transaction.symbol, transaction.date, Utc::now().naive_utc())
+                        .await;
+                }
+            });
 
             app.manage(pool);
             app.manage(quote_sync);
