@@ -42,6 +42,23 @@ CREATE INDEX metal_asset_transaction_pool_id_idx
 CREATE INDEX metal_asset_transaction_date_idx
     ON metal_asset_transaction(date);
 
+CREATE TABLE quote_service (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE metal_quote (
+    id TEXT PRIMARY KEY,
+    service_id TEXT NOT NULL REFERENCES quote_service(id) ON DELETE CASCADE,
+    price INTEGER NOT NULL CHECK (price >= 0),
+    date TEXT NOT NULL
+);
+
+CREATE INDEX metal_quote_service_id_idx
+    ON metal_quote(service_id);
+CREATE INDEX metal_quote_date_idx
+    ON metal_quote(date);
+
 INSERT INTO metal(id, name, symbol) VALUES ('817a5f3a-1a2d-41e9-9637-00c19a0fe2b0', 'Gold', 'AU');
 INSERT INTO metal(id, name, symbol) VALUES ('419b1554-9872-4a47-b7f1-30f25a0b6c76', 'Silver', 'AG');
 

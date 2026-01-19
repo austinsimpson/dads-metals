@@ -1,6 +1,8 @@
 pub mod metal;
 pub mod metal_asset_transaction;
 pub mod metal_pool;
+pub mod metal_quote;
+pub mod quote_service;
 pub mod weight;
 
 use std::path::Path;

@@ -1,4 +1,6 @@
 mod db;
+mod quote_service;
+mod quote_sync;
 
 use tauri::{Manager, State};
 
@@ -6,6 +8,7 @@ use crate::db::metal::{self, Metal, MetalAsset};
 use crate::db::metal_asset_transaction::{self, MetalAssetTransaction};
 use crate::db::metal_pool::{self, MetalPool, MetalPoolSnapshot};
 use crate::db::DbPool;
+use crate::quote_sync::QuoteSync;
 
 fn map_db_error(error: sqlx::Error) -> String {
     error.to_string()
@@ -267,6 +270,8 @@ pub fn run() {
             let pool = tauri::async_runtime::block_on(db::init_db(&db_path))
                 .expect("failed to initialize database");
             app.manage(pool);
+
+            let quote_sync = QuoteSync::spawn(pool.clone());
 
             Ok(())
         })
