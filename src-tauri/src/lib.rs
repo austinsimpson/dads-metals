@@ -2,6 +2,7 @@ mod db;
 mod quote_service;
 mod quote_sync;
 
+use chrono::{DateTime, NaiveDateTime, Utc};
 use tauri::{Manager, State};
 
 use crate::db::metal::{self, Metal, MetalAsset};
@@ -146,11 +147,24 @@ async fn delete_asset(pool: State<'_, DbPool>, asset_id: String) -> Result<bool,
 #[specta::specta]
 async fn create_metal_asset_transaction(
     pool: State<'_, DbPool>,
+    quote_sync: State<'_, QuoteSync>,
     transaction: MetalAssetTransaction,
 ) -> Result<MetalAssetTransaction, String> {
-    metal_asset_transaction::create_metal_asset_transaction(&pool, &transaction)
+    let created = metal_asset_transaction::create_metal_asset_transaction(&pool, &transaction)
         .await
-        .map_err(map_db_error)
+        .map_err(map_db_error)?;
+
+    let metal_opt = metal::get_metal_for_asset(&pool, &transaction.asset_id)
+        .await
+        .map_err(map_db_error)?;
+
+    if let Some(metal) = metal_opt {
+        let start = transaction.date;
+        let end = Utc::now().naive_utc();
+        quote_sync.sync_symbol(metal.symbol, start, end).await;
+    };
+
+    Ok(created)
 }
 
 #[tauri::command]
@@ -269,9 +283,11 @@ pub fn run() {
             let db_path = app_data_dir.join("metals.db");
             let pool = tauri::async_runtime::block_on(db::init_db(&db_path))
                 .expect("failed to initialize database");
-            app.manage(pool);
 
             let quote_sync = QuoteSync::spawn(pool.clone());
+
+            app.manage(pool);
+            app.manage(quote_sync);
 
             Ok(())
         })

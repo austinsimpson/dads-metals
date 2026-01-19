@@ -8,7 +8,7 @@ use url::Url;
 
 use crate::quote_service::{Quote, QuoteService};
 
-struct KitcoQuoteService {
+pub struct KitcoQuoteService {
     client: reqwest::Client,
     base_url: Url,
 }
@@ -45,7 +45,7 @@ query MetalQuote($symbol: String!, $currency: String!, $timestamp: Int) { \
 }";
 
 impl KitcoQuoteService {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let client = reqwest::Client::builder()
             .build()
             .expect("failed to initialize reqwest::Client");

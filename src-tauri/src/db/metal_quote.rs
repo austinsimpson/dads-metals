@@ -18,10 +18,12 @@ pub struct MetalQuote {
 impl<'r> sqlx::FromRow<'r, SqliteRow> for MetalQuote {
     fn from_row(row: &'r SqliteRow) -> Result<Self, sqlx::Error> {
         let date: String = row.try_get("date")?;
-        let parsed_date = NaiveDateTime::parse_from_str(&date, "%Y-%m-%dT%H:%M:%S%.f")
-            .map_err(|error| sqlx::Error::ColumnDecode {
-                index: "date".to_string(),
-                source: Box::new(error),
+        let parsed_date =
+            NaiveDateTime::parse_from_str(&date, "%Y-%m-%dT%H:%M:%S%.f").map_err(|error| {
+                sqlx::Error::ColumnDecode {
+                    index: "date".to_string(),
+                    source: Box::new(error),
+                }
             })?;
 
         Ok(Self {
@@ -59,7 +61,7 @@ pub async fn list_metal_quotes(db: &DbPool) -> Result<Vec<MetalQuote>, sqlx::Err
     .await
 }
 
-pub async fn list_metal_quotes_by_service(
+pub async fn list_metal_quotes_by_service_and_symbol(
     db: &DbPool,
     service_id: &str,
 ) -> Result<Vec<MetalQuote>, sqlx::Error> {

@@ -121,6 +121,21 @@ pub async fn get_asset(db: &DbPool, asset_id: &str) -> Result<Option<MetalAsset>
     .await
 }
 
+pub async fn get_metal_for_asset(
+    db: &DbPool,
+    asset_id: &str,
+) -> Result<Option<Metal>, sqlx::Error> {
+    sqlx::query_as::<Sqlite, Metal>(
+        "SELECT metal.id, metal.name, metal.symbol
+        FROM metal 
+        JOIN asset ON metal.id = asset.metal_id
+        WHERE asset.id = ?",
+    )
+    .bind(asset_id)
+    .fetch_optional(db)
+    .await
+}
+
 pub async fn update_asset(db: &DbPool, asset: &MetalAsset) -> Result<MetalAsset, sqlx::Error> {
     sqlx::query_as::<Sqlite, MetalAsset>(
         "UPDATE asset
