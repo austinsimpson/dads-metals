@@ -13,7 +13,6 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { useAssets } from "@/hooks/use-assets";
-import { useMetals } from "@/hooks/use-metals";
 import { usePoolSnapshot } from "@/hooks/use-pools";
 
 type MetalPoolSnapshot = {
@@ -36,10 +35,8 @@ const chartColors = [
 function PoolTimelineChart({ poolId }: PoolTimelineChartProps) {
   const { data: snapshots = [] } = usePoolSnapshot(poolId);
   const { data: assets = [] } = useAssets();
-  const { data: metals = [] } = useMetals();
 
   const assetMap = new Map(assets.map((asset) => [asset.id, asset]));
-  const metalMap = new Map(metals.map((metal) => [metal.id, metal]));
 
   const assetIds = Array.from(
     new Set(

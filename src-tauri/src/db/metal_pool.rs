@@ -161,38 +161,61 @@ pub async fn get_pool_price_history(
     }
 
     let quotes = metal_quote::list_metal_quotes_by_service(db, service_id).await?;
+    if quotes.is_empty() {
+        return Ok(MetalPoolPriceHistory { assets: Vec::new() });
+    }
+
+    let mut quote_dates = Vec::new();
     let mut quote_map: HashMap<String, HashMap<NaiveDateTime, i64>> = HashMap::new();
     for quote in quotes {
+        if quote_dates.last().copied() != Some(quote.date) {
+            quote_dates.push(quote.date);
+        }
+
         quote_map
             .entry(quote.metal_id.clone())
             .or_default()
             .insert(quote.date, quote.price);
     }
 
+    let mut snapshot_map: HashMap<String, Vec<(NaiveDateTime, f64)>> = HashMap::new();
+    for snapshot in &snapshots {
+        for asset_snapshot in &snapshot.assets {
+            snapshot_map
+                .entry(asset_snapshot.asset_id.clone())
+                .or_default()
+                .push((snapshot.date, asset_snapshot.quantity));
+        }
+    }
+
     let mut asset_histories = Vec::new();
     for (asset_id, asset) in asset_map.iter() {
         let metal_quotes = quote_map.get(&asset.metal_id);
-        let asset_weight =
+        let pure_ounces =
             crate::db::weight::WeightUnit::convert_to_ounces(asset.weight_unit, asset.weight)
                 * asset.purity;
+        let asset_snapshots = snapshot_map.get(asset_id).map(Vec::as_slice).unwrap_or(&[]);
+        let mut snapshot_index = 0;
+        let mut current_quantity: Option<f64> = None;
 
-        let mut prices = Vec::with_capacity(snapshots.len());
-        for snapshot in &snapshots {
-            let snapshot_asset = snapshot
-                .assets
-                .iter()
-                .find(|snapshot_asset| snapshot_asset.asset_id == *asset_id);
-            let quantity = snapshot_asset.map(|asset_snapshot| asset_snapshot.quantity);
+        let mut prices = Vec::with_capacity(quote_dates.len());
+        for quote_date in &quote_dates {
+            while snapshot_index < asset_snapshots.len()
+                && asset_snapshots[snapshot_index].0 <= *quote_date
+            {
+                current_quantity = Some(asset_snapshots[snapshot_index].1);
+                snapshot_index += 1;
+            }
 
-            let price = match (metal_quotes, quantity) {
+            let price = match (metal_quotes, current_quantity) {
                 (Some(metal_quotes), Some(quantity)) => metal_quotes
-                    .get(&snapshot.date)
-                    .map(|quote_price| (*quote_price as f64 * asset_weight * quantity).round() as i64),
+                    .get(quote_date)
+                    .map(|quote_price| (*quote_price as f64 * pure_ounces * quantity).round() as i64),
                 _ => None,
             };
 
             prices.push(MetalPoolPrice {
-                date: snapshot.date,
+                date: *quote_date,
                 price,
             });
         }

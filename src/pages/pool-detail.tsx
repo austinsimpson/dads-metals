@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom";
 import { z } from "zod";
 
 import PoolBreakdownChart from "@/components/pools/pool-breakdown-chart";
+import PoolPriceHistoryChart from "@/components/pools/pool-price-history-chart";
 import PoolTimelineChart from "@/components/pools/pool-timeline-chart";
 import TransactionsTable from "@/components/transactions/table";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,7 @@ function PoolDetail() {
           <p className="max-w-xl text-sm text-muted-foreground">{pool.notes}</p>
         ) : null}
       </header>
+      {pool ? <PoolPriceHistoryChart poolId={pool.id} /> : null}
       <section className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         {pool ? <PoolTimelineChart poolId={pool.id} /> : null}
         {pool ? <PoolBreakdownChart poolId={pool.id} /> : null}

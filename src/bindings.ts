@@ -93,6 +93,14 @@ async getPoolSnapshot(poolId: string) : Promise<Result<MetalPoolSnapshot[], stri
     else return { status: "error", error: e  as any };
 }
 },
+async getPoolPriceHistory(poolId: string, serviceId: string) : Promise<Result<MetalPoolPriceHistory, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_pool_price_history", { poolId, serviceId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async createAsset(asset: MetalAsset) : Promise<Result<MetalAsset, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("create_asset", { asset }) };
@@ -207,7 +215,10 @@ export type MetalAsset = { id: string; metal_id: string; name: string; form: Ass
 export type MetalAssetTransaction = { id: string; asset_id: string; pool_id: string; transaction_type: MetalAssetTransactionType; date: string; unit_price: number; quantity: number }
 export type MetalAssetTransactionType = "buy" | "sell"
 export type MetalPool = { id: string; name: string; notes: string | null }
+export type MetalPoolAssetPriceHistory = { asset: MetalAsset; prices: MetalPoolPrice[] }
 export type MetalPoolAssetSnapshot = { asset_id: string; pool_id: string; quantity: number }
+export type MetalPoolPrice = { date: string; price: number | null }
+export type MetalPoolPriceHistory = { assets: MetalPoolAssetPriceHistory[] }
 export type MetalPoolSnapshot = { assets: MetalPoolAssetSnapshot[]; date: string }
 export type WeightUnit = "ounce" | "troy_ounce" | "gram" | "pennyweight"
 

@@ -27,7 +27,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAssets } from "@/hooks/use-assets";
-import { useMetals } from "@/hooks/use-metals";
 import { usePoolTransactions } from "@/hooks/use-transactions";
 
 const transactionTypeLabels: Record<MetalAssetTransactionType, string> = {
@@ -93,14 +92,12 @@ type TransactionsTableProps = {
 type TransactionRowProps = {
   transaction: MetalAssetTransaction;
   asset: MetalAsset;
-  metalName: string | undefined;
   pool: MetalPool;
 };
 
 function TransactionRow({
   transaction,
   asset,
-  metalName,
   pool,
 }: TransactionRowProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -157,11 +154,9 @@ function TransactionRow({
 function TransactionsTable({ pool }: TransactionsTableProps) {
   const { data: transactions = [], isLoading } = usePoolTransactions(pool.id);
   const { data: assets = [] } = useAssets();
-  const { data: metals = [] } = useMetals();
   const [isOpen, setIsOpen] = useState(false);
 
   const assetMap = new Map(assets.map((asset) => [asset.id, asset]));
-  const metalMap = new Map(metals.map((metal) => [metal.id, metal]));
 
   return (
     <section className="rounded-2xl border border-border bg-card p-6">
@@ -222,14 +217,11 @@ function TransactionsTable({ pool }: TransactionsTableProps) {
                 return null;
               }
 
-              const metalName = metalMap.get(asset.metal_id)?.name;
-
               return (
                 <TransactionRow
                   key={transaction.id}
                   transaction={transaction}
                   asset={asset}
-                  metalName={metalName}
                   pool={pool}
                 />
               );

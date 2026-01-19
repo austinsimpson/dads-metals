@@ -9,7 +9,6 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { useAssets } from "@/hooks/use-assets";
-import { useMetals } from "@/hooks/use-metals";
 import { usePoolSnapshot } from "@/hooks/use-pools";
 
 type MetalPoolSnapshot = {
@@ -32,10 +31,8 @@ const chartColors = [
 function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
   const { data: snapshots = [] } = usePoolSnapshot(poolId);
   const { data: assets = [] } = useAssets();
-  const { data: metals = [] } = useMetals();
 
   const assetMap = new Map(assets.map((asset) => [asset.id, asset]));
-  const metalMap = new Map(metals.map((metal) => [metal.id, metal]));
 
   const latestSnapshot = (snapshots as MetalPoolSnapshot[]).length
     ? (snapshots as MetalPoolSnapshot[])[
@@ -53,8 +50,7 @@ function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
 
   const chartConfig = assetIds.reduce<ChartConfig>((accumulator, assetId, index) => {
     const asset = assetMap.get(assetId);
-    const metalName = asset ? metalMap.get(asset.metal_id)?.name : undefined;
-    const label = asset?.name ?? "--"
+    const label = asset?.name ?? "--";
 
     accumulator[assetId] = {
       label,
