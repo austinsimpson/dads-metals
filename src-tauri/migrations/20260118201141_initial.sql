@@ -49,11 +49,14 @@ CREATE TABLE quote_service (
 
 CREATE TABLE metal_quote (
     id TEXT PRIMARY KEY,
+    metal_id TEXT NOT NULL REFERENCES metal(id) ON DELETE RESTRICT,
     service_id TEXT NOT NULL REFERENCES quote_service(id) ON DELETE CASCADE,
     price INTEGER NOT NULL CHECK (price >= 0),
     date TEXT NOT NULL
 );
 
+CREATE INDEX metal_quote_metal_id_idx
+    ON metal_quote(metal_id);
 CREATE INDEX metal_quote_service_id_idx
     ON metal_quote(service_id);
 CREATE INDEX metal_quote_date_idx

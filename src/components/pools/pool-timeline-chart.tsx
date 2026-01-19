@@ -51,11 +51,8 @@ function PoolTimelineChart({ poolId }: PoolTimelineChartProps) {
 
   const chartConfig = assetIds.reduce<ChartConfig>((accumulator, assetId, index) => {
     const asset = assetMap.get(assetId);
-    const metalName = asset ? metalMap.get(asset.metal_id)?.name : undefined;
     const label = asset
-      ? metalName
-        ? `${metalName} ${asset.name}`
-        : asset.name
+      ? asset.name
       : "Unknown asset";
 
     accumulator[assetId] = {

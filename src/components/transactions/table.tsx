@@ -48,18 +48,6 @@ const amountFormatter = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
 });
 
-function getAssetSummary(
-  asset: MetalAsset | undefined,
-  metalName: string | undefined,
-) {
-  if (!asset) {
-    return "—";
-  }
-
-  const baseLabel = metalName ? `${metalName} ${asset.name}` : asset.name;
-  return baseLabel?.trim() || "—";
-}
-
 function formatTransactionDate(transactionDate: string) {
   if (!transactionDate) {
     return "—";
@@ -123,7 +111,7 @@ function TransactionRow({
         {formatTransactionDate(transaction.date)}
       </TableCell>
       <TableCell className="py-3 font-medium text-foreground">
-        {getAssetSummary(asset, metalName)}
+        {asset.name}
       </TableCell>
       <TableCell className="py-3 text-muted-foreground">
         {transactionTypeLabels[transaction.transaction_type]}

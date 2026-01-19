@@ -39,8 +39,8 @@ function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
 
   const latestSnapshot = (snapshots as MetalPoolSnapshot[]).length
     ? (snapshots as MetalPoolSnapshot[])[
-        (snapshots as MetalPoolSnapshot[]).length - 1
-      ]
+    (snapshots as MetalPoolSnapshot[]).length - 1
+    ]
     : undefined;
 
   const assetIds = Array.from(
@@ -54,11 +54,7 @@ function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
   const chartConfig = assetIds.reduce<ChartConfig>((accumulator, assetId, index) => {
     const asset = assetMap.get(assetId);
     const metalName = asset ? metalMap.get(asset.metal_id)?.name : undefined;
-    const label = asset
-      ? metalName
-        ? `${metalName} ${asset.name}`
-        : asset.name
-      : "Unknown asset";
+    const label = asset?.name ?? "--"
 
     accumulator[assetId] = {
       label,
@@ -70,12 +66,12 @@ function PoolBreakdownChart({ poolId }: PoolBreakdownChartProps) {
 
   const latestBreakdown = latestSnapshot
     ? latestSnapshot.assets
-        .filter((asset) => asset.quantity > 0)
-        .map((asset) => ({
-          assetId: asset.asset_id,
-          name: chartConfig[asset.asset_id]?.label ?? "Unknown asset",
-          quantity: asset.quantity,
-        }))
+      .filter((asset) => asset.quantity > 0)
+      .map((asset) => ({
+        assetId: asset.asset_id,
+        name: chartConfig[asset.asset_id]?.label ?? "Unknown asset",
+        quantity: asset.quantity,
+      }))
     : [];
 
   return (
